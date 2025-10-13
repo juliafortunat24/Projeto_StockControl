@@ -49,10 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Insere o produto
-    // NOTE: Mantive a sua query original que NÃO insere Categoria e Status.
-    // Para inserir Categoria e Status, o código seria:
-    // $stmt = $pdo->prepare("INSERT INTO produtos (nome_produto, descricao, quantidade, preco, imagem, categoria, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
-    // if ($stmt->execute([$nome, $descricao, $quantidade, $preco, $nome_imagem, $categoria, $status])) { ... }
     $stmt = $pdo->prepare("INSERT INTO produtos (nome_produto, descricao, quantidade, preco, imagem) VALUES (?, ?, ?, ?, ?)");
     if ($stmt->execute([$nome, $descricao, $quantidade, $preco, $nome_imagem])) {
         $id_produto_novo = $pdo->lastInsertId();
@@ -78,78 +74,109 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <title>Novo Produto</title>
     <style>
-        /* CSS IDÊNTICO AO DA IMAGEM */
+        /* Variáveis de cor IDÊNTICAS */
         :root {
-            --cor-principal: #333;
-            --cor-fundo: #f8f5f0; /* Bege claro da página */
-            --cor-card: #f2ede4; /* Bege mais escuro do container */
+            --cor-fundo-pagina: #fcfcfc; 
+            --cor-card: #fcf7f1;        
             --cor-texto: #333;
-            --cor-borda: #ccc;
+            --cor-destaque: #a37c5f;    
+            --cor-borda: #eee;
+            --cor-borda-input: #ccc;
+            --cor-botao: #444;          
+            --radius-card: 12px;
+            --radius-input: 6px;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background-color: var(--cor-fundo);
+            font-family: 'Arial', sans-serif;
+            background-color: var(--cor-fundo-pagina);
             margin: 0;
             padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
+            color: var(--cor-texto);
         }
 
-        /* Navbar */
+        /* --- Navbar (IDÊNTICA em ambas as páginas) --- */
         .navbar {
             width: 100%;
-            display: flex;
-            justify-content: center;
-            padding: 20px 0;
-            background-color: transparent;
-            border-bottom: 1px solid #eee;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+            border-bottom: 1px solid var(--cor-borda);
+            margin-bottom: 40px; 
         }
-
         .navbar-content {
-            width: 80%;
+            width: 90%;
             max-width: 1200px;
+            margin: 0 auto;
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start; 
             align-items: center;
+            padding: 15px 0; 
         }
         
-        /* Logo (IW) */
-        .logo img {
-            height: 30px;
-            vertical-align: middle;
+        /* Grupo Esquerdo: Logo e Menu */
+        .nav-left-group {
+            display: flex;
+            align-items: center;
+        }
+.logo img {
+    height: 30px; /* Ou o tamanho que você desejar */
+    vertical-align: middle;
+}
+.logo {
+    /* Pode remover o font-size e font-weight se for apenas imagem */
+    margin-right: 25px; /* Manter o espaçamento */
+}
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--cor-destaque);
+            margin-right: 25px; 
+        }
+
+        .menu {
+            display: flex;
+            gap: 20px; 
         }
 
         .menu a {
-            color: var(--cor-texto);
+            color: #555;
             text-decoration: none;
-            margin-left: 40px;
             font-weight: 500;
+            padding-bottom: 5px; 
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            font-size: 16px;
         }
-
         .menu a:hover {
-            text-decoration: underline;
+            color: var(--cor-destaque);
+        }
+        /* Item ativo */
+        .menu .active {
+             font-weight: bold;
+             color: var(--cor-texto); 
+             border-bottom: 2px solid var(--cor-destaque); 
         }
         
-        /* Container Principal do Formulário */
+        /* --- Restante do CSS do Formulário (IDÊNTICO) --- */
         .page-content {
-            width: 100%;
-            max-width: 650px;
-            margin-top: 40px;
+            width: 90%;
+            max-width: 600px;
         }
 
         .header-form {
-            text-align: center;
+            text-align: left; 
             margin-bottom: 30px;
         }
 
         .header-form h1 {
-            font-size: 28px;
+            font-size: 32px;
             margin-bottom: 5px;
             color: var(--cor-texto);
-            font-weight: normal;
+            font-weight: 600;
         }
 
         .header-form p {
@@ -161,20 +188,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-card {
             background-color: var(--cor-card);
             padding: 30px;
-            border-radius: 5px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e0d9cd;
+            border-radius: var(--radius-card);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f5eddf; /* Borda suave */
         }
 
         .form-card h2 {
-            font-size: 18px;
+            font-size: 20px;
             margin-top: 0;
-            margin-bottom: 20px;
-            font-weight: bold;
+            margin-bottom: 25px;
+            font-weight: 600;
             color: var(--cor-texto);
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0d9cd;
         }
 
-        /* Estilização dos Inputs e Textarea */
         .form-group {
             margin-bottom: 15px;
             display: flex;
@@ -183,114 +211,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .form-group label {
             font-size: 14px;
-            color: #555;
-            margin-bottom: 5px;
+            color: var(--cor-texto);
+            font-weight: 500;
+            margin-bottom: 8px;
         }
-
-        .form-group input,
+        
+        .form-group input:not([type="file"]),
         .form-group textarea,
         .form-group select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid var(--cor-borda);
-            border-radius: 4px;
+            padding: 12px;
+            border: 1px solid var(--cor-borda-input);
+            border-radius: var(--radius-input);
             box-sizing: border-box;
             background-color: white;
             font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .form-group input::placeholder,
-        .form-group textarea::placeholder {
-            color: #aaa;
-            font-style: italic;
-        }
-        
-        .form-group textarea {
-            resize: vertical;
-            min-height: 100px;
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--cor-destaque);
+            box-shadow: 0 0 0 2px rgba(163, 124, 95, 0.2);
+            outline: none;
         }
 
-        /* Layout para Preço e Estoque (lado a lado) */
         .inline-group {
             display: flex;
             gap: 20px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
 
         .inline-group .input-wrapper {
             flex: 1;
         }
         
-        .inline-group label {
-             font-size: 14px;
-             color: var(--cor-texto);
-             font-weight: bold;
-             margin-bottom: 5px;
-             display: block;
-        }
-        
-        /* Ajuste do input de preço e estoque para ficarem lado a lado e ocuparem 100% da largura total */
-        .inline-group input,
-        .inline-group select {
-             padding: 10px;
-             width: 100%; /* Garante que o input preencha o wrapper */
-        }
-        
-        /* O input de preço na imagem ocupa metade da largura, então vamos aplicar o estilo de flex aqui */
-        .inline-group input {
-            width: 100%;
-        }
-
-        /* REMOVEMOS: Estilo Específico para o input de preço com R$ (::before)
-           ADICIONAMOS: Ajuste para o padding lateral do input para manter o valor centralizado */
-        .input-preco-wrapper {
-            position: relative;
-        }
-        
-        /* Removido o ::before */
-
-        .input-preco-wrapper input {
-            /* Removido o padding-left */
-            padding-left: 10px; 
-            text-align: left; /* Garante que o texto 'R$ 0,00' comece à esquerda */
-        }
-        
-        /* Botoes e Mensagens */
         .form-actions {
-            margin-top: 30px;
+            margin-top: 35px;
             text-align: right;
         }
 
         .form-actions button {
-            background-color: var(--cor-principal);
+            background-color: var(--cor-botao);
             color: white;
-            padding: 10px 20px;
+            padding: 12px 25px;
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-input);
             cursor: pointer;
             font-size: 16px;
             font-weight: bold;
+            transition: background-color 0.2s;
         }
 
         .form-actions button:hover {
-            background-color: #555;
+            background-color: var(--cor-destaque);
         }
 
         .mensagem {
             text-align: center;
-            padding: 10px;
+            padding: 12px;
             background-color: #e0f7e0;
             border: 1px solid #a8dfa8;
             color: #38761d;
-            margin-bottom: 15px;
-            border-radius: 4px;
+            margin-bottom: 20px;
+            border-radius: var(--radius-input);
         }
         
-        /* Estilizando o campo de arquivo (imagem) */
         .file-upload-container {
-            margin-top: 20px;
-            border-top: 1px solid #eee;
-            padding-top: 15px;
+            margin-top: 25px;
+            border-top: 1px solid #e0d9cd;
+            padding-top: 20px;
+        }
+
+        input[type="file"] {
+            padding: 10px 0; 
+            border: none;
         }
         
     </style>
@@ -299,70 +295,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <nav class="navbar">
     <div class="navbar-content">
-        <div class="logo">
-            <img src="uploads/logo_iw.png" alt="Logo IW"> 
+        <div class="nav-left-group">
+            <div class="logo">
+                    <img src="uploads/logo_iw.png" alt="Logo L & A">
+                </div>
+            <div class="menu">
+                <a href="movimentacoes.php">Gerenciamento</a>
+                <a href="produtos.php">Produtos</a>
+                <a href="cadastro_produtos.php" class="active">Adicionar Produtos</a>
+                <a href="logout.php">Sair</a>
+
+            </div>
         </div>
-        <div class="menu">
-            <a href="gerenciamento.php">Gerenciamento</a>
-            <a href="produtos.php">Produtos</a>
-            <a href="adicionar_produto.php">Adicionar Produtos</a>
         </div>
-    </div>
 </nav>
 
 <div class="page-content">
     
     <div class="header-form">
         <h1>Novo Produto</h1>
-        <p>Preencha os dados do produto</p>
+        <p>Preencha os dados do produto para adicionar ao estoque.</p>
     </div>
     
     <?php if(isset($mensagem)) echo "<p class='mensagem'>$mensagem</p>"; ?>
 
     <div class="form-card">
         <form method="POST" enctype="multipart/form-data">
-            <h2>Informações básicas</h2>
+            <h2>Informações do Produto</h2>
 
             <div class="form-group">
+                <label>Nome do Produto</label>
                 <input type="text" name="nome" placeholder="Ex.: Camiseta básica branca" required>
             </div>
             
             <div class="form-group">
+                <label>Descrição</label>
                 <textarea name="descricao" placeholder="Descreva o produto..." required></textarea>
             </div>
 
             <div class="inline-group">
                 
                 <div class="input-wrapper">
-                    <label>Preço (R$)*</label>
-                    <div class="input-preco-wrapper">
-                         <input type="text" name="preco" value="R$ 0,00" 
-                            pattern="^R\$\s\d{1,3}(\.\d{3})*(,\d{2})?$"
-                            required>
-                    </div>
+                    <label>Preço (R$)</label>
+                    <input type="text" name="preco" value="R$ 0,00" 
+                           pattern="^R\$\s\d{1,3}(\.\d{3})*(,\d{2})?$"
+                           required>
                 </div>
                 
                 <div class="input-wrapper">
-                    <label>Estoque</label>
-                     <input type="number" name="estoque" value="0" required>
+                    <label>Estoque Inicial</label>
+                    <input type="number" name="estoque" value="0" min="0" required>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>Categoria</label>
-                <select name="categoria">
-                    <option value="">Selecione uma categoria</option>
-                    <option value="camisetas">Camisetas</option>
-                    <option value="calcas">Calças</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label>Status</label>
-                <select name="status">
-                    <option value="Ativo">Ativo</option>
-                    <option value="Inativo">Inativo</option>
-                </select>
+            <div class="inline-group">
+                <div class="input-wrapper">
+                    <label>Categoria</label>
+                    <select name="categoria">
+                        <option value="">Selecione uma categoria</option>
+                        <option value="camisetas">Camisetas</option>
+                        <option value="calcas">Calças</option>
+                        <option value="vestidos">Vestidos</option>
+                    </select>
+                </div>
+                
+                <div class="input-wrapper">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
             </div>
             
             <div class="file-upload-container">
@@ -376,7 +379,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
     </div>
     
-    </div>
+</div>
 
 </body>
 </html>
