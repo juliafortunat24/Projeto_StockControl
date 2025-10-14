@@ -243,10 +243,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="password" id="senha" name="senha" placeholder="Insira sua senha" required>
             </div>
 
-            <div class="forgot-password">
-                <a href="recuperar_senha.php">Esqueceu a senha? Clique aqui</a>
-            </div>
-
             <button type="submit">Entrar</button>
         </form>
 
