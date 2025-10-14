@@ -263,7 +263,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <p class="signup-link">
-            Já tem conta? <a href="login.php">Login</a>
+            Já tem conta? <a href="index.php">Login</a>
         </p>
     </div>
 </body>
