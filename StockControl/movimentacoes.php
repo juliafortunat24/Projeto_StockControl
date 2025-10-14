@@ -51,9 +51,6 @@ try {
     $alertas = [];
 }
 
-// C. Produtos em Destaque (Removido)
-// A lógica para Produtos em Destaque (variável $destaques) foi removida.
-
 // D. LOG DE ATIVIDADES (USANDO movimentacoes, usuarios e produtos)
 try {
     $sql_logs = "
@@ -91,13 +88,13 @@ try {
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard - Gerenciamento</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Dashboard - Gerenciamento</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         /* Variáveis de cor IDÊNTICAS */
         :root {
             --cor-fundo-pagina: #fcfcfc; 
-            --cor-card: #fcf7f1;      
+            --cor-card: #fcf7f1;       
             --cor-texto: #333;
             --cor-destaque: #a37c5f;    
             --cor-borda: #eee;
@@ -118,20 +115,23 @@ try {
             color: var(--cor-texto);
         }
 
-        /* --- Navbar (CSS IDÊNTICO) --- */
-         .navbar {
+        /* --- Navbar (CSS MODIFICADO PARA HAMBÚRGUER) --- */
+        .navbar {
             width: 100%;
             background-color: #ffffff;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
             border-bottom: 1px solid var(--cor-borda);
             margin-bottom: 40px; 
+            position: sticky; /* Opcional: para fixar no topo */
+            top: 0;
+            z-index: 1000;
         }
         .navbar-content {
             width: 90%;
             max-width: 1200px;
             margin: 0 auto;
             display: flex;
-            justify-content: flex-start; 
+            justify-content: space-between; /* MODIFICADO para alinhar logo/hambúrguer e menu */
             align-items: center;
             padding: 15px 0; 
         }
@@ -148,9 +148,11 @@ try {
             margin-right: 25px; 
         }
 
+        /* Menu para desktop */
         .menu {
             display: flex;
             gap: 20px; 
+            /* Para o mobile, o JS irá manipular a classe 'menu-open' */
         }
         .menu a {
             color: #555;
@@ -161,7 +163,7 @@ try {
             transition: all 0.2s ease;
             font-size: 16px;
         }
-        .menu a:hover {
+        .menu a:hover, .menu .active {
             color: var(--cor-destaque);
         }
         .menu .active {
@@ -169,7 +171,120 @@ try {
             color: var(--cor-texto); 
             border-bottom: 2px solid var(--cor-destaque); 
         }
+        
+        /* Botão Hambúrguer (Escondido por padrão, visível no mobile) */
+        .menu-toggle {
+            display: none; /* Esconder no desktop */
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--cor-texto);
+            cursor: pointer;
+            padding: 5px;
+        }
 
+        /* --- MEDIA QUERIES PARA RESPONSIVIDADE --- */
+        
+        /* Mobile (Telas menores que 768px) */
+        @media (max-width: 768px) {
+            
+            /* 1. Navbar: Menu Hambúrguer */
+            .navbar-content {
+                justify-content: space-between; /* Para colocar logo e botão separados */
+                padding: 10px 5%; /* Padding em % para mobile */
+            }
+            .nav-left-group {
+                /* Garante que logo e o (agora oculto) menu fiquem juntos */
+                /* MODIFICADO: Removemos o display flex do nav-left-group para que o menu flua para baixo */
+                display: block; 
+            }
+            .logo {
+                margin-right: 0;
+            }
+
+            .menu {
+                /* TRANSFORMA O MENU EM HAMBÚRGUER */
+                display: none; /* Esconde o menu por padrão */
+                flex-direction: column;
+                position: absolute;
+                top: 50px; /* Abaixo da navbar */
+                left: 0;
+                width: 100%;
+                background-color: #ffffff;
+                box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);
+                border-top: 1px solid var(--cor-borda);
+                padding: 10px 0;
+            }
+
+            .menu.menu-open {
+                display: flex; /* Mostra o menu quando a classe é adicionada pelo JS */
+            }
+            
+            .menu a {
+                padding: 10px 5%; /* Ajusta o padding dos links do menu */
+                border-bottom: none;
+                font-size: 18px;
+            }
+            
+            .menu-toggle {
+                display: block; /* Mostra o botão Hambúrguer */
+            }
+
+            /* 2. Container Principal */
+            .dashboard-container {
+                padding: 0 5% 40px; /* Ajusta o padding para telas menores */
+            }
+
+            /* 3. Cartões de Resumo */
+            .summary-grid {
+                /* Transforma a grade de 3 colunas em 1 coluna */
+                grid-template-columns: 1fr; 
+            }
+            
+            /* 4. Layout Principal (Logs e Alertas) */
+            .main-content-grid {
+                /* Transforma a grade de 2 colunas em 1 coluna */
+                grid-template-columns: 1fr;
+            }
+            
+            /* Ajustes de tipografia no mobile */
+            .summary-card h2 {
+                font-size: 24px;
+            }
+            .summary-card p {
+                font-size: 13px;
+            }
+            .activity-log-card h3, .alert-card h3 {
+                font-size: 16px;
+            }
+        }
+        
+        /* Tablet (Telas entre 768px e 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .summary-grid {
+                /* Em tablets, 2 colunas podem ser mais adequadas */
+                grid-template-columns: repeat(2, 1fr); 
+            }
+            .main-content-grid {
+                /* Mantém 2 colunas, mas a proporção pode mudar */
+                grid-template-columns: 1fr 1fr;
+            }
+            .dashboard-container {
+                padding: 0 20px 40px;
+            }
+        }
+        
+        /* Desktop (Telas maiores que 1024px) */
+        @media (min-width: 1025px) {
+            .summary-grid {
+                /* Volta para 3 colunas no desktop */
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .main-content-grid {
+                /* Volta para 2fr 1fr no desktop */
+                grid-template-columns: 2fr 1fr;
+            }
+        }
 
         /* --- Dashboard Container --- */
         .dashboard-container {
@@ -190,9 +305,6 @@ try {
         
         /* --- 1. Grade de Resumo (Topo) --- */
         .summary-grid {
-            /* Layout de 3 colunas (após a remoção de Ativos/Inativos e Categoria) */
-            display: grid;
-            grid-template-columns: repeat(3, 1fr); 
             gap: 20px;
             margin-bottom: 25px;
         }
@@ -232,10 +344,6 @@ try {
 
         /* --- 2. Layout Principal (Log de Atividades e Alertas) --- */
         .main-content-grid {
-            /* Como os destaques foram removidos, esta seção agora pode ter 1 coluna grande se quisermos,
-               mas manteremos o layout de 2 colunas para Log de Atividades e Alertas. */
-            display: grid;
-            grid-template-columns: 2fr 1fr; 
             gap: 20px;
             margin-bottom: 25px;
         }
@@ -327,10 +435,6 @@ try {
             font-size: 12px; 
             font-weight: bold;
         }
-
-        /* --- 3. Produtos em Destaque (Removido) --- */
-        /* O CSS relacionado à seção Featured Products foi removido */
-        
     </style>
 </head>
 <body>
@@ -341,12 +445,17 @@ try {
             <div class="logo">
                 <img src="uploads/logo_iw.png" alt="Logo L & A">
             </div>
-            <div class="menu">
-                <a href="movimentacoes.php" class="active">Movimentação</a>
-                <a href="produtos.php">Produtos</a>
-                <a href="cadastro_produtos.php">Adicionar Produtos</a>
-                <a href="logout.php">Sair</a>
-            </div>
+        </div>
+        
+        <button class="menu-toggle" aria-label="Abrir Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="menu" id="nav-menu">
+            <a href="movimentacoes.php" class="active">Movimentação</a>
+            <a href="produtos.php">Produtos</a>
+            <a href="cadastro_produtos.php">Adicionar Produtos</a>
+            <a href="logout.php">Sair</a>
         </div>
     </div>
 </nav>
@@ -432,7 +541,46 @@ try {
         
     </div>
     
-    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navMenu = document.getElementById('nav-menu');
+
+        menuToggle.addEventListener('click', function() {
+            // Alterna a classe 'menu-open' no menu
+            navMenu.classList.toggle('menu-open');
+            
+            // Opcional: Altera o ícone do hambúrguer para 'x' (times)
+            const icon = menuToggle.querySelector('i');
+            if (navMenu.classList.contains('menu-open')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+                menuToggle.setAttribute('aria-label', 'Fechar Menu');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+                menuToggle.setAttribute('aria-label', 'Abrir Menu');
+            }
+        });
+        
+        // Fechar o menu ao clicar em um link (para uma melhor experiência do usuário)
+        const menuLinks = navMenu.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                if (navMenu.classList.contains('menu-open')) {
+                    navMenu.classList.remove('menu-open');
+                    // Reinicia o ícone
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                    menuToggle.setAttribute('aria-label', 'Abrir Menu');
+                }
+            });
+        });
+    });
+</script>
 
 </body>
 </html>

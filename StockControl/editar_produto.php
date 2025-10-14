@@ -97,13 +97,14 @@ if (!empty($alteracoes)) {
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
     <title>Editar Produto</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         /* Variáveis de cor (Idênticas ao código anterior) */
         :root {
             --cor-fundo-pagina: #fcfcfc; 
-            --cor-card: #fcf7f1;      
+            --cor-card: #fcf7f1;       
             --cor-texto: #333;
             --cor-destaque: #a37c5f;    
             --cor-borda: #eee;
@@ -120,8 +121,8 @@ if (!empty($alteracoes)) {
             padding: 0;
             color: var(--cor-texto);
             display: flex;
-            justify-content: center; /* Centraliza horizontalmente */
-            align-items: flex-start; /* Alinha ao topo */
+            justify-content: center; 
+            align-items: flex-start; 
             min-height: 100vh;
             padding-top: 50px;
         }
@@ -132,13 +133,21 @@ if (!empty($alteracoes)) {
             max-width: 600px;
             background-color: var(--cor-card);
             border-radius: var(--radius-card);
-            padding: 30px;
+            padding: 30px; /* Padding padrão */
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
             border: 1px solid #f5eddf;
             
-            /* ** ALTERAÇÃO: Adiciona espaço no final do container principal ** */
-            margin-bottom: 50px; 
+            /* ADICIONADO: Espaçamento lateral para não grudar nas bordas no mobile */
+            margin: 0 15px 50px 15px; 
         }
+        
+        /* Ajuste para telas grandes: centraliza o topo */
+        @media (min-width: 630px) {
+             .edit-container {
+                margin: 0 auto 50px auto; 
+             }
+        }
+
 
         h2 {
             font-size: 24px;
@@ -149,7 +158,7 @@ if (!empty($alteracoes)) {
             margin-bottom: 25px;
         }
 
-        /* Estilos de Formulário */
+        /* Estilos de Formulário - Não precisam de ajuste, pois usam width: 100% e box-sizing: border-box */
         form label {
             display: block;
             margin-bottom: 5px;
@@ -193,6 +202,9 @@ if (!empty($alteracoes)) {
             margin-top: 10px;
             border-radius: var(--radius-input);
             border: 1px solid var(--cor-borda);
+            /* Tamanho da imagem */
+            width: 150px; 
+            height: auto;
         }
 
         /* Espaço após o campo de arquivo */
@@ -219,6 +231,38 @@ if (!empty($alteracoes)) {
         button[type="submit"]:hover {
             background-color: #7e5f4a; /* Tom ligeiramente mais escuro */
         }
+        
+        /* MEDIA QUERY para Celulares (Telas menores que 500px) */
+        @media (max-width: 500px) {
+            
+            body {
+                padding-top: 20px; /* Reduz o padding superior no mobile */
+                align-items: center;
+            }
+            
+            .edit-container {
+                /* Aumenta o padding horizontal no mobile para dar mais respiro */
+                padding: 20px 15px; 
+                /* Garante que o contêiner ocupe a maior parte da tela */
+                width: 95%; 
+                margin: 0 auto 30px auto; 
+            }
+
+            h2 {
+                font-size: 20px; /* Reduz o tamanho do título */
+                text-align: center; /* Centraliza o título */
+                margin-bottom: 15px;
+            }
+            
+            /* Ajusta a imagem no mobile */
+            .current-image-group img {
+                width: 100px; /* Reduz a imagem de visualização */
+            }
+            
+            form label {
+                font-size: 13px; /* Reduz o tamanho da fonte dos rótulos */
+            }
+        }
     </style>
 </head>
 <body>
@@ -244,7 +288,7 @@ if (!empty($alteracoes)) {
         
         <?php if (!empty($produto['imagem']) && file_exists(__DIR__ . "/uploads/" . $produto['imagem'])): ?>
             <div class="current-image-group">
-                <img src="uploads/<?= $produto['imagem'] ?>" width="150" alt="Imagem atual do produto">
+                <img src="uploads/<?= $produto['imagem'] ?>" alt="Imagem atual do produto">
             </div>
         <?php endif; ?>
 
