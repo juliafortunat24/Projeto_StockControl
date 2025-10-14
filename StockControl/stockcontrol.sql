@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.0
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 09-Out-2025 às 20:59
--- Versão do servidor: 10.4.27-MariaDB
--- versão do PHP: 8.2.0
+-- Tempo de geração: 14/10/2025 às 03:47
+-- Versão do servidor: 10.4.32-MariaDB
+-- Versão do PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -24,7 +24,7 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Estrutura da tabela `comentarios`
+-- Estrutura para tabela `comentarios`
 --
 
 CREATE TABLE `comentarios` (
@@ -36,19 +36,29 @@ CREATE TABLE `comentarios` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Extraindo dados da tabela `comentarios`
+-- Despejando dados para a tabela `comentarios`
 --
 
 INSERT INTO `comentarios` (`id_comentario`, `id_produto`, `id_usuario`, `comentario`, `data_hora`) VALUES
-(1, 7, 2, 'oiii', '2025-10-09 15:01:11'),
-(2, 2, 2, 'muito bonito', '2025-10-09 15:09:34'),
-(3, 7, 2, 'muito bom', '2025-10-09 15:10:30'),
-(4, 7, 1, 'que lagal\r\n', '2025-10-09 15:16:07');
+(5, 1, 1, 'Amei esse vestido! Super leve e confortável.', '2025-10-13 22:28:29'),
+(6, 1, 3, 'Lindo demais, só poderia ter mais opções de cor.', '2025-10-13 22:28:29'),
+(7, 2, 2, 'Blusa elegante e com ótimo caimento.', '2025-10-13 22:28:29'),
+(8, 2, 4, 'Ficou um pouco apertada, mas o tecido é ótimo.', '2025-10-13 22:28:29'),
+(9, 3, 1, 'Jeans de boa qualidade, veste muito bem.', '2025-10-13 22:28:29'),
+(10, 3, 5, 'Gostei da modelagem, mas achei a cor um pouco escura.', '2025-10-13 22:28:29'),
+(11, 4, 2, 'Linda saia! O plissado dá um charme.', '2025-10-13 22:28:29'),
+(12, 4, 6, 'A saia é linda, mas ficou um pouco longa para mim.', '2025-10-13 22:28:29'),
+(13, 5, 1, 'Jaqueta perfeita para dias frescos.', '2025-10-13 22:28:29'),
+(14, 5, 3, 'Adorei! Muito estilosa e confortável.', '2025-10-13 22:28:29'),
+(15, 6, 2, 'Macacão estiloso, ficou ótimo no corpo.', '2025-10-13 22:28:29'),
+(16, 6, 4, 'Tecido maravilhoso! Recomendo.', '2025-10-13 22:28:29'),
+(17, 7, 1, 'Blazer de qualidade, ideal para o trabalho.', '2025-10-13 22:28:29'),
+(18, 7, 5, 'Uso para entrevistas, passa muita confiança.', '2025-10-13 22:28:29');
 
 -- --------------------------------------------------------
 
 --
--- Estrutura da tabela `movimentacoes`
+-- Estrutura para tabela `movimentacoes`
 --
 
 CREATE TABLE `movimentacoes` (
@@ -61,19 +71,34 @@ CREATE TABLE `movimentacoes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Extraindo dados da tabela `movimentacoes`
+-- Despejando dados para a tabela `movimentacoes`
 --
 
 INSERT INTO `movimentacoes` (`id_movimentacao`, `id_produto`, `acao`, `usuario_id`, `data_hora`, `detalhes`) VALUES
-(1, 2, 'Editado', 2, '2025-10-09 17:21:45', 'Produto editado: bolaaa'),
-(2, 2, 'Editado', 2, '2025-10-09 17:22:34', 'Produto editado: bola'),
-(5, 2, 'Editado', 2, '2025-10-09 17:33:37', 'Descrição alterada'),
-(6, 7, 'Criado', 2, '2025-10-09 17:45:36', 'Novo produto cadastrado: brinquedo');
+(7, 1, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 15 unidades'),
+(8, 2, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 25 unidades'),
+(9, 3, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 20 unidades'),
+(10, 4, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 10 unidades'),
+(11, 5, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 8 unidades'),
+(12, 6, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 12 unidades'),
+(13, 7, 'entrada', 2, '2025-10-14 01:28:29', 'Adição inicial de estoque - 6 unidades'),
+(14, 7, 'Editado', 2, '2025-10-14 01:29:13', 'Quantidade: 6 -> 0'),
+(15, 7, 'Editado', 2, '2025-10-14 01:31:01', 'Imagem atualizada'),
+(16, 7, 'Editado', 2, '2025-10-14 01:33:11', 'Imagem atualizada'),
+(17, 7, 'Editado', 2, '2025-10-14 01:34:07', 'Quantidade: 0 -> 2'),
+(18, 6, 'Editado', 2, '2025-10-14 01:36:32', 'Imagem atualizada'),
+(19, 5, 'Editado', 2, '2025-10-14 01:37:35', 'Imagem atualizada'),
+(20, 4, 'Editado', 2, '2025-10-14 01:38:37', 'Imagem atualizada'),
+(21, 3, 'Editado', 2, '2025-10-14 01:40:07', 'Imagem atualizada'),
+(22, 2, 'Editado', 2, '2025-10-14 01:43:20', 'Imagem atualizada'),
+(23, 1, 'Editado', 2, '2025-10-14 01:44:03', 'Imagem atualizada'),
+(24, 5, 'Editado', 2, '2025-10-14 01:44:12', 'Quantidade: 8 -> 1'),
+(25, 2, 'Editado', 2, '2025-10-14 01:44:26', 'Quantidade: 25 -> 0');
 
 -- --------------------------------------------------------
 
 --
--- Estrutura da tabela `produtos`
+-- Estrutura para tabela `produtos`
 --
 
 CREATE TABLE `produtos` (
@@ -86,18 +111,22 @@ CREATE TABLE `produtos` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Extraindo dados da tabela `produtos`
+-- Despejando dados para a tabela `produtos`
 --
 
 INSERT INTO `produtos` (`id_produto`, `nome_produto`, `descricao`, `quantidade`, `preco`, `imagem`) VALUES
-(2, 'bola', 'muito rapida e colorida', 3, '20.00', '68e5610628495.jpg'),
-(6, 'acai', 'gelado', 12, '20.00', '68e7f3e66fbff.png'),
-(7, 'brinquedo', 'fofo e amarelo', 11, '8.00', '68e7f4c0af0e3.jpg');
+(1, 'Vestido Floral Curto', 'Vestido leve com estampa floral, ideal para o verão.', 15, 129.90, '68edaae3d70ba.png'),
+(2, 'Blusa de Seda', 'Blusa feminina de seda com toque macio e acabamento delicado.', 0, 89.99, '68edaab8630ef.png'),
+(3, 'Calça Jeans Skinny', 'Calça jeans azul escura, modelagem justa para o dia a dia.', 20, 149.90, '68eda9f7998d6.png'),
+(4, 'Saia Plissada Midi', 'Saia midi com plissado fino e cintura alta.', 10, 109.50, '68eda99dddc7a.png'),
+(5, 'Jaqueta Jeans Oversized', 'Jaqueta jeans com modelagem oversized e lavagem clara.', 1, 199.00, '68eda95fd9b39.png'),
+(6, 'Macacão Pantacourt', 'Macacão estilo pantacourt com tecido leve e alças finas.', 12, 139.90, '68eda9201f990.png'),
+(7, 'Blazer Feminino Alfaiataria', 'Blazer com corte reto e forro interno.', 2, 229.90, '68eda8570ffd7.png');
 
 -- --------------------------------------------------------
 
 --
--- Estrutura da tabela `usuarios`
+-- Estrutura para tabela `usuarios`
 --
 
 CREATE TABLE `usuarios` (
@@ -109,19 +138,23 @@ CREATE TABLE `usuarios` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Extraindo dados da tabela `usuarios`
+-- Despejando dados para a tabela `usuarios`
 --
 
 INSERT INTO `usuarios` (`id_usuario`, `nome_usuario`, `email_usuario`, `senha_usuario`, `tipo_usuario`) VALUES
 (1, 'amanda', 'amanda@amanda.com', '$2y$10$T92ABXXj3p1VxdsaMgYpUefLzcEBgSpIlfHF.huhchB5T7sBLhLS6', 'cliente'),
-(2, 'julia', 'julia@gmail.com', '$2y$10$H4bA1UytxEvuDtcXEfofku6VflcznUIO137PqT4WW1Ca5i64BvT5O', 'admin');
+(2, 'julia', 'julia@gmail.com', '$2y$10$H4bA1UytxEvuDtcXEfofku6VflcznUIO137PqT4WW1Ca5i64BvT5O', 'admin'),
+(3, 'carla', 'carla@email.com', '$2y$10$zq8NQpQnKjUQjIjh93sJeOtXYfAmhNgIw7pI/xe0WeYDQb.D64YvK', 'cliente'),
+(4, 'fernanda', 'fernanda@email.com', '$2y$10$LMNOpAxGbqP6bF9PbZ1OyOdtkbl92py7mDZqXeMNLKcYqVm9KjNyK', 'cliente'),
+(5, 'marina', 'marina@email.com', '$2y$10$WjRzFk5U4EfHJzN2lP34aeTy1KQylCSWc/PM8EMNtkYxojO2zK.xO', 'cliente'),
+(6, 'raquel', 'raquel@email.com', '$2y$10$8rFDy7ZlwV59N8BbD/F3jOdkPtkC4K2ZflgS9h0W8A4I/UxRkMQTy', 'cliente');
 
 --
 -- Índices para tabelas despejadas
 --
 
 --
--- Índices para tabela `comentarios`
+-- Índices de tabela `comentarios`
 --
 ALTER TABLE `comentarios`
   ADD PRIMARY KEY (`id_comentario`),
@@ -129,7 +162,7 @@ ALTER TABLE `comentarios`
   ADD KEY `id_usuario` (`id_usuario`);
 
 --
--- Índices para tabela `movimentacoes`
+-- Índices de tabela `movimentacoes`
 --
 ALTER TABLE `movimentacoes`
   ADD PRIMARY KEY (`id_movimentacao`),
@@ -137,32 +170,32 @@ ALTER TABLE `movimentacoes`
   ADD KEY `usuario_id` (`usuario_id`);
 
 --
--- Índices para tabela `produtos`
+-- Índices de tabela `produtos`
 --
 ALTER TABLE `produtos`
   ADD PRIMARY KEY (`id_produto`);
 
 --
--- Índices para tabela `usuarios`
+-- Índices de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
   ADD PRIMARY KEY (`id_usuario`);
 
 --
--- AUTO_INCREMENT de tabelas despejadas
+-- AUTO_INCREMENT para tabelas despejadas
 --
 
 --
 -- AUTO_INCREMENT de tabela `comentarios`
 --
 ALTER TABLE `comentarios`
-  MODIFY `id_comentario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_comentario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT de tabela `movimentacoes`
 --
 ALTER TABLE `movimentacoes`
-  MODIFY `id_movimentacao` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_movimentacao` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT de tabela `produtos`
@@ -174,21 +207,21 @@ ALTER TABLE `produtos`
 -- AUTO_INCREMENT de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- Restrições para despejos de tabelas
+-- Restrições para tabelas despejadas
 --
 
 --
--- Limitadores para a tabela `comentarios`
+-- Restrições para tabelas `comentarios`
 --
 ALTER TABLE `comentarios`
   ADD CONSTRAINT `comentarios_ibfk_1` FOREIGN KEY (`id_produto`) REFERENCES `produtos` (`id_produto`) ON DELETE CASCADE,
   ADD CONSTRAINT `comentarios_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`) ON DELETE CASCADE;
 
 --
--- Limitadores para a tabela `movimentacoes`
+-- Restrições para tabelas `movimentacoes`
 --
 ALTER TABLE `movimentacoes`
   ADD CONSTRAINT `movimentacoes_ibfk_1` FOREIGN KEY (`id_produto`) REFERENCES `produtos` (`id_produto`),
