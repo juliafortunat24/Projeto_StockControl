@@ -1,78 +1,44 @@
 <?php
 session_start();
-include 'conexao.php';
+include 'conexao.php'; // Certifique-se de que este arquivo inicializa a variável $pdo
 
-// Verifica se está logado para exibir opções de admin e comentar
+// Verifica se é admin
 $is_admin = isset($_SESSION['usuario_id']) && $_SESSION['usuario_tipo'] == 'admin';
 
 // ----------------------------------------------------------------------
-// 1. DADOS MOCKUP (Simulação dos dados, mantendo o formato original que causou o erro)
+// 1. LÓGICA DE BUSCA REAL E FILTROS (Apenas Busca por Nome/Descrição)
 // ----------------------------------------------------------------------
 
-$produtos_mockup = [
-    [
-        'id_produto' => 1,
-        'nome_produto' => 'Camisa Oversized Branca',
-        'descricao' => 'Camisa Oversized em algodão premium, perfeita para looks casuais e modernos.',
-        'preco' => '89,90', // STRING com vírgula
-        'quantidade' => 45,
-        'status' => 'ativo',
-        'imagem' => 'placeholder_tshirt.jpg', 
-        'tamanhos' => ['P', 'M', 'G', 'GG'],
-    ],
-    [
-        'id_produto' => 2,
-        'nome_produto' => 'Vestido Midi Floral',
-        'descricao' => 'Vestido midi com estampa floral delicada, ideal para ocasiões especiais.',
-        'preco' => '189,90', // STRING com vírgula
-        'quantidade' => 28,
-        'status' => 'ativo',
-        'imagem' => 'placeholder_dress.jpg', 
-        'tamanhos' => ['PP', 'P', 'M', 'G'],
-    ],
-    [
-        'id_produto' => 3,
-        'nome_produto' => 'Short Jeans Destroyed',
-        'descricao' => 'Short jeans com detalhes destroyed para um look despojado e atual.',
-        'preco' => '67,90', // STRING com vírgula
-        'quantidade' => 9,
-        'status' => 'ativo',
-        'imagem' => 'placeholder_shorts.jpg', 
-        'tamanhos' => [36, 38, 40, 42],
-    ],
-    [
-        'id_produto' => 4,
-        'nome_produto' => 'Tênis Chunky Branco',
-        'descricao' => 'Tênis chunky com plataforma, super confortável e estiloso.',
-        'preco' => '199,90', // STRING com vírgula
-        'quantidade' => 22,
-        'status' => 'ativo',
-        'imagem' => 'placeholder_tenis.jpg', 
-        'tamanhos' => [35, 36, 37, 38],
-    ],
-    [
-        'id_produto' => 5,
-        'nome_produto' => 'Calça Jeans Mom Fit',
-        'descricao' => 'Calça jeans mom fit de cintura alta, confortável e estilosa.',
-        'preco' => '159,90', // STRING com vírgula
-        'quantidade' => 32,
-        'status' => 'ativo',
-        'imagem' => 'placeholder_jeans.jpg', 
-        'tamanhos' => [36, 38, 40, 42],
-    ],
-    [
-        'id_produto' => 6,
-        'nome_produto' => 'Saia Midi Plissada',
-        'descricao' => 'Saia midi plissada elegante para diversas ocasiões.',
-        'preco' => '129,90', // STRING com vírgula
-        'quantidade' => 26,
-        'status' => 'ativo',
-        'imagem' => 'placeholder_skirt.jpg', 
-        'tamanhos' => ['PP', 'P', 'M', 'G'],
-    ],
-];
+// Inicializa variável de busca a partir da URL
+$busca = $_GET['busca'] ?? '';
+
+// SQL busca apenas as colunas existentes na sua tabela
+$sql = "SELECT id_produto, nome_produto, descricao, quantidade, preco, imagem 
+        FROM produtos 
+        WHERE 1=1"; 
+
+$params = [];
+
+// Adiciona filtro de busca por nome ou descrição (Funcional)
+if (!empty($busca)) {
+    $sql .= " AND (nome_produto LIKE ? OR descricao LIKE ?)";
+    $params[] = "%$busca%";
+    $params[] = "%$busca%";
+}
+
+$sql .= " ORDER BY id_produto DESC";
+
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $produtos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    // Em caso de erro, use um array vazio
+    $produtos = []; 
+}
+
 // ----------------------------------------------------------------------
-// 2. FIM DOS DADOS MOCKUP
+// 2. FIM DA LÓGICA DE DADOS
 // ----------------------------------------------------------------------
 ?>
 
@@ -95,6 +61,8 @@ $produtos_mockup = [
             --cor-botao: #444;          
             --radius-card: 12px;
             --radius-input: 6px;
+            --cor-ativo: #38761d;
+            --fundo-ativo: #a8dfa8;
         }
 
         body {
@@ -122,31 +90,21 @@ $produtos_mockup = [
             align-items: center;
             padding: 15px 0; 
         }
-        
         .nav-left-group {
             display: flex;
             align-items: center;
         }
-.logo img {
-    height: 30px; /* Ou o tamanho que você desejar */
-    vertical-align: middle;
-}
-.logo {
-    /* Pode remover o font-size e font-weight se for apenas imagem */
-    margin-right: 25px; /* Manter o espaçamento */
-}
         .logo {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--cor-destaque);
             margin-right: 25px; 
         }
-
+        .logo img {
+            height: 30px; 
+            vertical-align: middle;
+        }
         .menu {
             display: flex;
             gap: 20px; 
         }
-
         .menu a {
             color: #555;
             text-decoration: none;
@@ -181,16 +139,14 @@ $produtos_mockup = [
             margin: 0 0 40px 0;
         }
 
-        /* --- Seção de Filtros --- */
-        .filter-bar {
+        /* --- Seção de Filtros (APENAS BUSCA TEXTUAL) --- */
+        .filter-form {
             display: flex;
             gap: 15px;
             margin-bottom: 40px;
             align-items: center;
         }
-
-        .filter-bar input[type="text"],
-        .filter-bar select {
+        .filter-form input[type="text"] {
             padding: 10px 15px;
             border: 1px solid var(--cor-borda); 
             border-radius: 8px; 
@@ -200,32 +156,22 @@ $produtos_mockup = [
             color: #555;
             height: 40px; 
             box-sizing: border-box;
-            appearance: none; 
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6"><path fill="%23555" d="M0 0l5 6 5-6z"/></svg>');
-            background-repeat: no-repeat;
-            background-position: right 15px center;
-            padding-right: 35px;
+            /* Aumenta o comprimento da barra de pesquisa */
+            width: 100%; 
         }
-        
-        .filter-bar input[type="text"] {
-            flex-grow: 1; 
-            background-image: none; 
-        }
-
-        .filter-bar .search-wrapper {
+        .filter-form .search-wrapper {
             position: relative;
-            flex-grow: 1;
+            /* Faz o wrapper preencher o espaço total */
+            flex-grow: 1; 
         }
-
-        .filter-bar .search-wrapper i {
+        .filter-form .search-wrapper i {
             position: absolute;
             left: 15px;
             top: 50%;
             transform: translateY(-50%);
             color: #aaa;
         }
-        
-        .filter-bar input[type="text"] {
+        .filter-form input[type="text"] {
             padding-left: 40px; 
         }
         
@@ -251,12 +197,17 @@ $produtos_mockup = [
             position: absolute;
             top: 0;
             right: 0;
-            background-color: #a8dfa8; 
-            color: #38761d;
+            background-color: var(--fundo-ativo); 
+            color: var(--cor-ativo);
             padding: 5px 10px;
             font-size: 12px;
             font-weight: bold;
             border-radius: 0 var(--radius-card) 0 var(--radius-card);
+            text-transform: uppercase;
+        }
+        .product-card .status-badge.inativo {
+            background-color: #ffe0e0;
+            color: #cc0000;
         }
 
         .product-card img {
@@ -279,9 +230,12 @@ $produtos_mockup = [
             font-size: 13px;
             color: #777;
             margin: 0 0 10px 0;
-            height: 30px; 
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
             overflow: hidden;
             text-overflow: ellipsis;
+            height: 30px; 
         }
 
         .product-card .price {
@@ -315,20 +269,55 @@ $produtos_mockup = [
             font-size: 12px;
             color: #555;
             background-color: white;
-            cursor: pointer;
+            cursor: default;
         }
-        
-        .product-card .comentarios-link {
-            display: block;
-            text-align: right;
-            font-size: 13px;
-            color: var(--cor-destaque);
-            text-decoration: none;
+
+        /* Estilo para os 3 botões de Ação */
+        .product-card .actions {
             margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid #f0e9e1;
+            gap: 15px; /* Espaçamento entre os botões */
         }
-        .product-card .comentarios-link:hover {
+        /* Estilo base para todos os links de ação */
+        .product-card .actions a {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 60;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 0;
+            transition: color 0.2s;
+        }
+        /* Estilo específico para Editar */
+        .product-card .actions a.edit {
+            color: var(--cor-destaque);
+        }
+        .product-card .actions a.edit:hover {
+            color: #7a5e4d;
+        }
+        /* Estilo específico para Excluir */
+        .product-card .actions a.delete {
+            color: #cc0000;
+        }
+        .product-card .actions a.delete:hover {
+            color: #a30000;
+        }
+        /* Estilo específico para Comentários (apenas <a>) */
+        .product-card .actions a.comment-link {
+            color: #3b5998; /* Cor que remete a um link/rede social */
+            margin-left: auto; /* Empurra o link para a direita */
+            font-weight: 500;
+        }
+        .product-card .actions a.comment-link:hover {
+            color: #2d4576;
             text-decoration: underline;
         }
+        
     </style>
 </head>
 
@@ -341,10 +330,10 @@ $produtos_mockup = [
                     <img src="uploads/logo_iw.png" alt="Logo L & A">
                 </div>
                 <div class="menu">
-                    <a href="movimentacoes.php">Gerenciamento</a>
+                    <a href="movimentacoes.php">Movimentação</a>
                     <a href="produtos.php" class="active">Produtos</a>
                     <a href="cadastro_produtos.php">Adicionar Produtos</a>
-                <a href="logout.php">Sair</a>
+                    <a href="logout.php">Sair</a>
                 </div>
             </div>
         </div>
@@ -353,45 +342,42 @@ $produtos_mockup = [
     <div class="main-container">
         <h1 class="page-title">Gerencie seu catálogo de produtos</h1>
 
-        <div class="filter-bar">
+        <form method="GET" class="filter-form">
             <div class="search-wrapper">
                 <i class="fas fa-search"></i>
-                <input type="text" name="busca" placeholder="Buscar produtos...">
+                <input type="text" name="busca" placeholder="Buscar produtos..." value="<?= htmlspecialchars($busca) ?>" onchange="this.form.submit()">
             </div>
             
-            <select name="categoria">
-                <option value="">Todas as categorias</option>
-                <option value="camisetas">Camisetas</option>
-                <option value="calcas">Calças</option>
-                <option value="vestidos">Vestidos</option>
-            </select>
-            
-            <select name="status">
-                <option value="">Todos os status</option>
-                <option value="ativo">Ativo</option>
-                <option value="inativo">Inativo</option>
-            </select>
-        </div>
+            <button type="submit" style="display:none;">Filtrar</button>
+        </form>
 
         <div class="products-grid">
             
-            <?php 
-            $produtos = $produtos_mockup;
+            <?php if (empty($produtos)): ?>
+                <p style="grid-column: 1 / -1; text-align: center; color: #888;">Nenhum produto encontrado. Tente ajustar a busca.</p>
+            <?php endif; ?>
             
+            <?php 
             foreach ($produtos as $produto): 
-                // CORREÇÃO: Trata a string de preço para float antes de formatar
-                $preco_float = str_replace(',', '.', $produto['preco']);
-                $preco_formatado = 'R$ ' . number_format((float)$preco_float, 2, ',', '.'); // Conversão final para float garantida
+                // CORREÇÃO FUNCIONAL do number_format para o campo 'preco'
+                $preco_limpo = str_replace(',', '.', $produto['preco']);
+                $preco_formatado = 'R$ ' . number_format((float)$preco_limpo, 2, ',', '.');
+                
+                // Simulação do status e tamanhos (já que não estão na tabela)
+                $status_display = ($produto['quantidade'] > 0) ? "Em Estoque" : "Esgotado";
+                $status_class = ($produto['quantidade'] > 0) ? "ativo" : "inativo";
+                $tamanhos_mockup = ['P', 'M', 'G']; 
             ?>
             
             <div class="product-card">
-                <?php if ($produto['status'] == 'ativo'): ?>
-                    <div class="status-badge">ativo</div>
-                <?php endif; ?>
+                <div class="status-badge <?= $status_class ?>"><?= $status_display ?></div>
 
-                <img src="<?= htmlspecialchars($produto['imagem']) ?>" alt="<?= htmlspecialchars($produto['nome_produto']) ?>">
+                <?php 
+                $urlImagem = !empty($produto['imagem']) ? "uploads/" . $produto['imagem'] : "uploads/placeholder.png"; 
+                ?>
+                <img src="<?= htmlspecialchars($urlImagem) ?>" alt="<?= htmlspecialchars($produto['nome_produto']) ?>">
 
-                <p class="size-label" style="font-size: 12px; margin: 0 0 2px 0;">Camisetas</p>
+                <p class="size-label" style="font-size: 12px; margin: 0 0 2px 0;">Sem Categoria</p>
 
                 <h3><?= htmlspecialchars($produto['nome_produto']) ?></h3>
                 
@@ -403,15 +389,25 @@ $produtos_mockup = [
 
                 <p class="size-label">Tamanhos:</p>
                 <div class="sizes">
-                    <?php 
-                    foreach ($produto['tamanhos'] as $tamanho):
-                    ?>
+                    <?php foreach ($tamanhos_mockup as $tamanho): ?>
                         <span><?= htmlspecialchars($tamanho) ?></span>
                     <?php endforeach; ?>
                 </div>
                 
-                <?php if (isset($_SESSION['usuario_id'])): ?>
-                    <a href='comentarios.php?id=<?= $produto['id_produto'] ?>' class="comentarios-link">Comentários...</a>
+                <?php if ($is_admin): ?>
+                    <div class="actions">
+                        <a href='editar_produto.php?id=<?= $produto['id_produto'] ?>' class="edit">
+                            <i class="fas fa-edit"></i> Editar
+                        </a> 
+                        
+                        <a href='excluir_produto.php?id=<?= $produto['id_produto'] ?>' class="delete" onclick="return confirm('Tem certeza que deseja excluir este produto?');">
+                            <i class="fas fa-trash-alt"></i> Excluir
+                        </a>
+
+                        <a href='comentarios_adm.php?id=<?= $produto['id_produto'] ?>' class="comment-link">
+                            <i class="fas fa-comment-dots"></i> Comentários
+                        </a>
+                    </div>
                 <?php endif; ?>
 
             </div>

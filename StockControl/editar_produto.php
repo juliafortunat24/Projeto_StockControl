@@ -81,7 +81,7 @@ $stmt->execute([$nome, $descricao, $quantidade, $preco, $imagem, $id_produto]);
 if (!empty($alteracoes)) {
     foreach ($alteracoes as $detalhe) {
         $stmtLog = $pdo->prepare("INSERT INTO movimentacoes (id_produto, acao, usuario_id, detalhes, data_hora) 
-                                  VALUES (?, 'Editado', ?, ?, NOW())");
+                                     VALUES (?, 'Editado', ?, ?, NOW())");
         $stmtLog->execute([$id_produto, $_SESSION['usuario_id'], $detalhe]);
     }
 }
@@ -98,30 +98,159 @@ if (!empty($alteracoes)) {
 <head>
     <meta charset="UTF-8">
     <title>Editar Produto</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Variáveis de cor (Idênticas ao código anterior) */
+        :root {
+            --cor-fundo-pagina: #fcfcfc; 
+            --cor-card: #fcf7f1;      
+            --cor-texto: #333;
+            --cor-destaque: #a37c5f;    
+            --cor-borda: #eee;
+            --cor-borda-input: #ccc;
+            --cor-botao: #444;           
+            --radius-card: 12px;
+            --radius-input: 6px;
+        }
+
+        body {
+            background-color: var(--cor-fundo-pagina);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--cor-texto);
+            display: flex;
+            justify-content: center; /* Centraliza horizontalmente */
+            align-items: flex-start; /* Alinha ao topo */
+            min-height: 100vh;
+            padding-top: 50px;
+        }
+
+        /* Container principal - Card de Edição */
+        .edit-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--cor-card);
+            border-radius: var(--radius-card);
+            padding: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f5eddf;
+            
+            /* ** ALTERAÇÃO: Adiciona espaço no final do container principal ** */
+            margin-bottom: 50px; 
+        }
+
+        h2 {
+            font-size: 24px;
+            color: var(--cor-destaque);
+            border-bottom: 2px solid #f0e9e1;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        /* Estilos de Formulário */
+        form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        form input[type="text"],
+        form input[type="number"],
+        form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid var(--cor-borda-input);
+            border-radius: var(--radius-input);
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        form input[type="text"]:focus,
+        form input[type="number"]:focus,
+        form textarea:focus {
+            border-color: var(--cor-destaque);
+            outline: none;
+        }
+
+        form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Estilo da Imagem Atual */
+        .current-image-group {
+            margin-bottom: 20px; 
+        }
+
+        .current-image-group img {
+            display: block;
+            margin-top: 10px;
+            border-radius: var(--radius-input);
+            border: 1px solid var(--cor-borda);
+        }
+
+        /* Espaço após o campo de arquivo */
+        form input[type="file"] {
+            margin-bottom: 20px; 
+        }
+        
+        /* Estilo do Botão */
+        button[type="submit"] {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--cor-destaque);
+            color: white;
+            border: none;
+            border-radius: var(--radius-input);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px; 
+        }
+
+        button[type="submit"]:hover {
+            background-color: #7e5f4a; /* Tom ligeiramente mais escuro */
+        }
+    </style>
 </head>
 <body>
-<h2>Editar Produto</h2>
 
-<form method="POST" enctype="multipart/form-data">
-    <label>Nome:</label><br>
-    <input type="text" name="nome_produto" value="<?= htmlspecialchars($produto['nome_produto']) ?>" required><br><br>
+<div class="edit-container">
+    <h2><i class="fas fa-edit"></i> Editar Produto: <?= htmlspecialchars($produto['nome_produto']) ?></h2>
 
-    <label>Descrição:</label><br>
-    <textarea name="descricao" required><?= htmlspecialchars($produto['descricao']) ?></textarea><br><br>
+    <form method="POST" enctype="multipart/form-data">
+        <label for="nome_produto">Nome:</label>
+        <input type="text" id="nome_produto" name="nome_produto" value="<?= htmlspecialchars($produto['nome_produto']) ?>" required>
 
-    <label>Quantidade:</label><br>
-    <input type="number" name="quantidade" value="<?= $produto['quantidade'] ?>" required><br><br>
+        <label for="descricao">Descrição:</label>
+        <textarea id="descricao" name="descricao" required><?= htmlspecialchars($produto['descricao']) ?></textarea>
 
-    <label>Preço:</label><br>
-    <input type="text" name="preco" value="<?= $produto['preco'] ?>" required><br><br>
+        <label for="quantidade">Quantidade:</label>
+        <input type="number" id="quantidade" name="quantidade" value="<?= $produto['quantidade'] ?>" required>
 
-    <label>Imagem (opcional, para substituir):</label><br>
-    <input type="file" name="imagem"><br>
-    <?php if (!empty($produto['imagem']) && file_exists(__DIR__ . "/uploads/" . $produto['imagem'])): ?>
-        <img src="uploads/<?= $produto['imagem'] ?>" width="150"><br>
-    <?php endif; ?><br>
+        <label for="preco">Preço:</label>
+        <input type="text" id="preco" name="preco" value="<?= $produto['preco'] ?>" required>
 
-    <button type="submit">Salvar Alterações</button>
-</form>
+        <label for="imagem">Imagem (opcional, para substituir):</label>
+        <input type="file" id="imagem" name="imagem"> 
+        
+        <?php if (!empty($produto['imagem']) && file_exists(__DIR__ . "/uploads/" . $produto['imagem'])): ?>
+            <div class="current-image-group">
+                <img src="uploads/<?= $produto['imagem'] ?>" width="150" alt="Imagem atual do produto">
+            </div>
+        <?php endif; ?>
+
+        <button type="submit"><i class="fas fa-save"></i> Salvar Alterações</button>
+    </form>
+</div>
+
 </body>
 </html>

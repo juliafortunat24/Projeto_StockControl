@@ -8,21 +8,15 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['usuario_tipo'] != 'admin') {
     exit;
 }
 
-// NOTE: Adicionei campos 'categoria' e 'status' ao POST, mas o seu SQL não os utiliza.
-// Você precisaria adicionar as colunas `categoria` e `status` na sua tabela `produtos`
-// e ajustar o INSERT INTO se quiser salvar esses dados.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nome = $_POST['nome'];
     $descricao = $_POST['descricao'];
-    // O campo 'quantidade' foi renomeado para 'estoque' no formulário para coincidir com a imagem
+    // O campo 'quantidade' foi renomeado para 'estoque' no formulário
     $quantidade = $_POST['estoque'];
     
     // TRATAMENTO DO PREÇO: Remove 'R$', espaços e substitui vírgula por ponto para salvar no BD
     $preco_formatado = str_replace(['R$', ' '], '', $_POST['preco']);
     $preco = str_replace(',', '.', $preco_formatado);
-
-    $categoria = $_POST['categoria'] ?? null;
-    $status = $_POST['status'] ?? 'Ativo';
 
 
     // Inicializa nome da imagem como null
@@ -48,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Insere o produto
+    // Insere o produto (APENAS as colunas essenciais)
     $stmt = $pdo->prepare("INSERT INTO produtos (nome_produto, descricao, quantidade, preco, imagem) VALUES (?, ?, ?, ?, ?)");
     if ($stmt->execute([$nome, $descricao, $quantidade, $preco, $nome_imagem])) {
         $id_produto_novo = $pdo->lastInsertId();
@@ -99,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: var(--cor-texto);
         }
 
-        /* --- Navbar (IDÊNTICA em ambas as páginas) --- */
+        /* --- Navbar (IDÊNTICA) --- */
         .navbar {
             width: 100%;
             background-color: #ffffff;
@@ -117,23 +111,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 15px 0; 
         }
         
-        /* Grupo Esquerdo: Logo e Menu */
         .nav-left-group {
             display: flex;
             align-items: center;
         }
-.logo img {
-    height: 30px; /* Ou o tamanho que você desejar */
-    vertical-align: middle;
-}
-.logo {
-    /* Pode remover o font-size e font-weight se for apenas imagem */
-    margin-right: 25px; /* Manter o espaçamento */
-}
+        .logo img {
+            height: 30px; 
+            vertical-align: middle;
+        }
         .logo {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--cor-destaque);
             margin-right: 25px; 
         }
 
@@ -161,10 +147,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              border-bottom: 2px solid var(--cor-destaque); 
         }
         
-        /* --- Restante do CSS do Formulário (IDÊNTICO) --- */
+        /* --- Restante do CSS do Formulário --- */
         .page-content {
             width: 90%;
             max-width: 600px;
+            /* ADICIONA ESPAÇO EXTRA ABAIXO DO FORMULÁRIO */
+            padding-bottom: 50px; 
         }
 
         .header-form {
@@ -190,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 30px;
             border-radius: var(--radius-card);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-            border: 1px solid #f5eddf; /* Borda suave */
+            border: 1px solid #f5eddf; 
         }
 
         .form-card h2 {
@@ -237,14 +225,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             outline: none;
         }
 
+        /* O inline-group original fazia 2 colunas. Agora só o de preço terá largura reduzida. */
         .inline-group {
-            display: flex;
-            gap: 20px;
             margin-bottom: 20px;
         }
-
-        .inline-group .input-wrapper {
-            flex: 1;
+        .inline-group.half-width {
+            max-width: 50%; /* Faz o campo ocupar metade da largura */
         }
         
         .form-actions {
@@ -297,14 +283,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="navbar-content">
         <div class="nav-left-group">
             <div class="logo">
-                    <img src="uploads/logo_iw.png" alt="Logo L & A">
-                </div>
+                 <img src="uploads/logo_iw.png" alt="Logo L & A">
+            </div>
             <div class="menu">
-                <a href="movimentacoes.php">Gerenciamento</a>
+                <a href="movimentacoes.php">Movimentação</a>
                 <a href="produtos.php">Produtos</a>
                 <a href="cadastro_produtos.php" class="active">Adicionar Produtos</a>
                 <a href="logout.php">Sair</a>
-
             </div>
         </div>
         </div>
@@ -333,38 +318,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <textarea name="descricao" placeholder="Descreva o produto..." required></textarea>
             </div>
 
-            <div class="inline-group">
-                
+            <!-- Grupo A: Preço (Ocupa metade da largura) -->
+            <div class="form-group inline-group half-width">
                 <div class="input-wrapper">
                     <label>Preço (R$)</label>
                     <input type="text" name="preco" value="R$ 0,00" 
-                           pattern="^R\$\s\d{1,3}(\.\d{3})*(,\d{2})?$"
-                           required>
+                            pattern="^R\$\s\d{1,3}(\.\d{3})*(,\d{2})?$"
+                            required>
                 </div>
-                
+            </div>
+            
+            <!-- Grupo B: Estoque Inicial (Ocupa metade da largura, pulou para nova linha) -->
+            <div class="form-group inline-group half-width">
                 <div class="input-wrapper">
                     <label>Estoque Inicial</label>
                     <input type="number" name="estoque" value="0" min="0" required>
-                </div>
-            </div>
-
-            <div class="inline-group">
-                <div class="input-wrapper">
-                    <label>Categoria</label>
-                    <select name="categoria">
-                        <option value="">Selecione uma categoria</option>
-                        <option value="camisetas">Camisetas</option>
-                        <option value="calcas">Calças</option>
-                        <option value="vestidos">Vestidos</option>
-                    </select>
-                </div>
-                
-                <div class="input-wrapper">
-                    <label>Status</label>
-                    <select name="status">
-                        <option value="Ativo">Ativo</option>
-                        <option value="Inativo">Inativo</option>
-                    </select>
                 </div>
             </div>
             

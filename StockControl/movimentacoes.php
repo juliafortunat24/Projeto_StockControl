@@ -1,57 +1,89 @@
 <?php
 session_start();
+include 'conexao.php'; // Inclui a conexão PDO
 
-// Supondo que 'conexao.php' e a verificação de login ainda existam.
-// include 'conexao.php'; 
-
-// Verifica se está logado (mantendo a lógica de segurança)
-if (!isset($_SESSION['usuario_id'])) {
-    // Para fins de demonstração, vou comentar o redirecionamento.
-    // header("Location: login.php");
-    // exit;
+// Verifica se usuário é admin
+if (!isset($_SESSION['usuario_id']) || $_SESSION['usuario_tipo'] != 'admin') {
+    header("Location: produtos.php");
+    exit;
 }
 
 // ----------------------------------------------------------------------
-// 1. DADOS MOCKUP (Simulação dos dados reais que viriam do banco de dados)
+// 1. LÓGICA DE BUSCA REAL NO BANCO DE DADOS
 // ----------------------------------------------------------------------
 
-// A. Cartões de Resumo (Mockup)
-$resumo = [
-    'total_produtos' => 32,
-    'produtos_ativos' => 32,
-    'valor_estoque' => 'R$ 29.310,70',
-    'alertas_estoque' => 1,
-];
+// A. Cartões de Resumo (Baseado nos dados do dashboard original, mas simplificados)
+try {
+    // 1. Total de Produtos
+    $stmt = $pdo->query("SELECT COUNT(id_produto) as total FROM produtos");
+    $total_produtos = $stmt->fetchColumn() ?? 0;
+    
+    // 2. Valor Total em Estoque
+    $stmt = $pdo->query("SELECT SUM(preco * quantidade) as total_valor FROM produtos");
+    $valor_estoque_float = $stmt->fetchColumn() ?? 0.00;
+    $valor_estoque = 'R$ ' . number_format((float)$valor_estoque_float, 2, ',', '.');
+    
+    // 3. Alertas de Estoque (Produtos com 5 ou menos unidades, simulação baseada na imagem)
+    $stmt = $pdo->query("SELECT COUNT(id_produto) as total_alertas FROM produtos WHERE quantidade > 0 AND quantidade <= 5");
+    $alertas_estoque = $stmt->fetchColumn() ?? 0;
 
-// B. Alertas de Estoque Baixo (Mockup)
-$alertas = [
-    ['nome' => 'Shorts Jeans', 'unidades' => 0]
-];
+    $resumo = [
+        'total_produtos' => $total_produtos,
+        'valor_estoque' => $valor_estoque,
+        'alertas_estoque' => $alertas_estoque,
+    ];
 
-// C. Produtos em Destaque (Mockup)
-$destaques = [
-    [
-        'nome' => 'Camisa Oversized Branca',
-        'categoria' => 'Camisetas',
-        'preco' => 'R$ 89,90',
-        'imagem_url' => 'placeholder_camisa.jpg' // Substitua pela sua URL real
-    ],
-    [
-        'nome' => 'Vestido Midi Floral',
-        'categoria' => 'Vestidos',
-        'preco' => 'R$ 99,90',
-        'imagem_url' => 'placeholder_vestido.jpg' // Substitua pela sua URL real
-    ],
-    [
-        'nome' => 'Jaqueta Jeans Oversized',
-        'categoria' => 'Casacos',
-        'preco' => 'R$ 189,90',
-        'imagem_url' => 'placeholder_jaqueta.jpg' // Substitua pela sua URL real
-    ],
-];
+} catch (PDOException $e) {
+    // Fallback em caso de erro no BD
+    $resumo = [
+        'total_produtos' => 'ERRO',
+        'valor_estoque' => 'ERRO',
+        'alertas_estoque' => 'ERRO',
+    ];
+}
+
+
+// B. Alertas de Estoque Baixo (Produtos com 5 ou menos unidades, simulação)
+try {
+    $stmt = $pdo->query("SELECT nome_produto, quantidade FROM produtos WHERE quantidade > 0 AND quantidade <= 5 ORDER BY quantidade ASC");
+    $alertas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $alertas = [];
+}
+
+// C. Produtos em Destaque (Removido)
+// A lógica para Produtos em Destaque (variável $destaques) foi removida.
+
+// D. LOG DE ATIVIDADES (USANDO movimentacoes, usuarios e produtos)
+try {
+    $sql_logs = "
+        SELECT 
+            m.acao, 
+            m.data_hora, 
+            m.detalhes,
+            u.nome_usuario,  /* Campo 'nome_usuario' da tabela 'usuarios' */
+            p.nome_produto   /* Campo 'nome_produto' da tabela 'produtos' */
+        FROM 
+            movimentacoes m
+        LEFT JOIN 
+            produtos p ON m.id_produto = p.id_produto
+        LEFT JOIN 
+            usuarios u ON m.usuario_id = u.id_usuario /* JOIN usando a chave 'usuario_id' */
+        ORDER BY 
+            m.data_hora DESC 
+        LIMIT 10
+    ";
+    $stmt = $pdo->query($sql_logs);
+    $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    // Em produção, você registraria este erro em um arquivo de log
+    // echo "Erro ao carregar logs: " . $e->getMessage(); 
+    $logs = [];
+}
+
 
 // ----------------------------------------------------------------------
-// 2. FIM DOS DADOS MOCKUP
+// 2. FIM DA LÓGICA DE DADOS
 // ----------------------------------------------------------------------
 ?>
 
@@ -64,15 +96,18 @@ $destaques = [
     <style>
         /* Variáveis de cor IDÊNTICAS */
         :root {
-            --cor-fundo-pagina: #fcfcfc; /* Fundo mais claro */
-            --cor-card: #fcf7f1;        /* Fundo do card (Bege/Pêssego) */
+            --cor-fundo-pagina: #fcfcfc; 
+            --cor-card: #fcf7f1;      
             --cor-texto: #333;
-            --cor-destaque: #a37c5f;    /* Cor de destaque suave (logo, sublinhado) */
+            --cor-destaque: #a37c5f;    
             --cor-borda: #eee;
             --cor-borda-input: #ccc;
-            --cor-botao: #444;          /* Botão escuro */
+            --cor-botao: #444;           
             --radius-card: 12px;
             --radius-input: 6px;
+            --cor-criado: #4CAF50; /* Verde */
+            --cor-editado: #FFC107; /* Amarelo */
+            --cor-excluido: #F44336; /* Vermelho */
         }
 
         body {
@@ -83,8 +118,8 @@ $destaques = [
             color: var(--cor-texto);
         }
 
-        /* --- Navbar (IDÊNTICA em ambas as páginas) --- */
-        .navbar {
+        /* --- Navbar (CSS IDÊNTICO) --- */
+         .navbar {
             width: 100%;
             background-color: #ffffff;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
@@ -96,36 +131,27 @@ $destaques = [
             max-width: 1200px;
             margin: 0 auto;
             display: flex;
-            justify-content: flex-start; /* Alinha o grupo à esquerda */
+            justify-content: flex-start; 
             align-items: center;
             padding: 15px 0; 
         }
         
-        /* Grupo Esquerdo: Logo e Menu */
         .nav-left-group {
             display: flex;
             align-items: center;
         }
-.logo img {
-    height: 30px; /* Ou o tamanho que você desejar */
-    vertical-align: middle;
-}
-.logo {
-    /* Pode remover o font-size e font-weight se for apenas imagem */
-    margin-right: 25px; /* Manter o espaçamento */
-}
+        .logo img {
+            height: 30px; 
+            vertical-align: middle;
+        }
         .logo {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--cor-destaque);
-            margin-right: 25px; /* Espaço entre o Logo e o Menu */
+            margin-right: 25px; 
         }
 
         .menu {
             display: flex;
-            gap: 20px; /* Espaço reduzido entre os links */
+            gap: 20px; 
         }
-
         .menu a {
             color: #555;
             text-decoration: none;
@@ -138,12 +164,12 @@ $destaques = [
         .menu a:hover {
             color: var(--cor-destaque);
         }
-        /* Item ativo */
         .menu .active {
-             font-weight: bold;
-             color: var(--cor-texto); 
-             border-bottom: 2px solid var(--cor-destaque); 
+            font-weight: bold;
+            color: var(--cor-texto); 
+            border-bottom: 2px solid var(--cor-destaque); 
         }
+
 
         /* --- Dashboard Container --- */
         .dashboard-container {
@@ -159,13 +185,14 @@ $destaques = [
             padding: 20px;
             box-shadow: none; 
             margin-bottom: 25px;
-            border: 1px solid #f5eddf; /* Borda suave */
+            border: 1px solid #f5eddf; 
         }
         
         /* --- 1. Grade de Resumo (Topo) --- */
         .summary-grid {
+            /* Layout de 3 colunas (após a remoção de Ativos/Inativos e Categoria) */
             display: grid;
-            grid-template-columns: repeat(4, 1fr); 
+            grid-template-columns: repeat(3, 1fr); 
             gap: 20px;
             margin-bottom: 25px;
         }
@@ -178,7 +205,7 @@ $destaques = [
             border-radius: var(--radius-card);
             text-align: left;
             min-height: 100px;
-            border: 1px solid #f5eddf; /* Adicionado para consistência */
+            border: 1px solid #f5eddf; 
         }
         .summary-card p {
             font-size: 14px;
@@ -198,24 +225,78 @@ $destaques = [
             margin-bottom: 10px;
             font-size: 20px;
         }
-        /* Cores específicas dos ícones (mantendo o estilo da imagem original) */
+        /* Cores específicas dos ícones */
         .summary-card:nth-child(1) .icon-box { background-color: rgba(163, 124, 95, 0.1); color: #a37c5f; } 
-        .summary-card:nth-child(2) .icon-box { background-color: rgba(230, 167, 125, 0.1); color: #e6a77d; } 
-        .summary-card:nth-child(3) .icon-box { background-color: rgba(255, 165, 0, 0.1); color: orange; } 
-        .summary-card:nth-child(4) .icon-box { background-color: rgba(255, 0, 0, 0.1); color: #ff6384; } 
+        .summary-card:nth-child(2) .icon-box { background-color: rgba(255, 165, 0, 0.1); color: orange; } 
+        .summary-card:nth-child(3) .icon-box { background-color: rgba(255, 0, 0, 0.1); color: #ff6384; } 
 
-        /* --- 2. Layout Inferior (Gráfico + Alertas) --- */
+        /* --- 2. Layout Principal (Log de Atividades e Alertas) --- */
         .main-content-grid {
+            /* Como os destaques foram removidos, esta seção agora pode ter 1 coluna grande se quisermos,
+               mas manteremos o layout de 2 colunas para Log de Atividades e Alertas. */
             display: grid;
-            grid-template-columns: 2fr 1fr; /* 2/3 para Gráfico, 1/3 para Alertas */
+            grid-template-columns: 2fr 1fr; 
             gap: 20px;
             margin-bottom: 25px;
         }
-        /* Card de Alertas (mantido, mas removido do código final conforme pedido anterior, mas incluído aqui para a estrutura completa do dashboard) */
-        .alert-card {
-            padding: 20px;
-            /* Já usa a classe .card */
+        
+        /* --- ESTILOS LOG DE ATIVIDADES --- */
+        .activity-log-card h3 {
+            margin-top: 0;
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
         }
+
+        .log-item {
+            border-bottom: 1px solid #f0e9e1;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+        }
+        .log-item:last-child {
+            border-bottom: none;
+        }
+        .log-item .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .log-item .action-type {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: white;
+            text-transform: uppercase; 
+        }
+        /* As classes devem corresponder aos valores da coluna 'acao' */
+        .log-item .action-type.criado { background-color: var(--cor-criado); }
+        .log-item .action-type.editado { background-color: var(--cor-editado); color: var(--cor-texto); }
+        .log-item .action-type.excluido { background-color: var(--cor-excluido); }
+        .log-item .action-type.entrada { background-color: #3b5998; }
+        .log-item .action-type.saida { background-color: #FF6384; }
+
+        .log-item .user-info {
+            font-size: 13px;
+            color: #777;
+            margin-top: 3px;
+        }
+        .log-item .details-content {
+            font-size: 13px;
+            color: #555;
+            margin-top: 5px;
+            padding-left: 5px;
+            border-left: 3px solid var(--cor-destaque);
+        }
+        /* --- FIM ESTILOS LOG DE ATIVIDADES --- */
+        
+        /* Estilos para Alertas de Estoque Baixo (Mantidos) */
         .alert-card h3 {
             margin-top: 0;
             display: flex;
@@ -224,32 +305,32 @@ $destaques = [
             font-weight: 500;
         }
         .alert-item {
-            /* ... estilos do alerta ... */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: #fff0f0; 
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid #ff638450;
         }
-
-        /* --- 3. Produtos em Destaque (Lista inferior) --- */
-        .featured-products-section {
-            padding: 25px;
-            margin-bottom: 0; 
-        }
-        .featured-products-section h3 {
+        .alert-item p {
             font-weight: 600;
-            font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            margin: 0;
+            color: #cc0000;
         }
-        .featured-item {
-            display: flex;
-            align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #f0e9e1;
-            transition: background-color 0.2s;
+        .unit-count {
+            background-color: #ff6384; 
+            color: white; 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-size: 12px; 
+            font-weight: bold;
         }
-        /* ... outros estilos de destaque ... */
 
+        /* --- 3. Produtos em Destaque (Removido) --- */
+        /* O CSS relacionado à seção Featured Products foi removido */
+        
     </style>
 </head>
 <body>
@@ -258,16 +339,16 @@ $destaques = [
     <div class="navbar-content">
         <div class="nav-left-group">
             <div class="logo">
-                    <img src="uploads/logo_iw.png" alt="Logo L & A">
-                </div>
+                <img src="uploads/logo_iw.png" alt="Logo L & A">
+            </div>
             <div class="menu">
-                <a href="movimentacoes.php" class="active">Gerenciamento</a>
+                <a href="movimentacoes.php" class="active">Movimentação</a>
                 <a href="produtos.php">Produtos</a>
                 <a href="cadastro_produtos.php">Adicionar Produtos</a>
                 <a href="logout.php">Sair</a>
             </div>
         </div>
-        </div>
+    </div>
 </nav>
 
 <div class="dashboard-container">
@@ -281,15 +362,10 @@ $destaques = [
         </div>
         
         <div class="summary-card">
-            <div class="icon-box"><i class="fas fa-chart-line"></i></div>
-            <p>Produtos Ativos</p>
-            <h2><?= htmlspecialchars($resumo['produtos_ativos']) ?></h2>
-        </div>
-        
-        <div class="summary-card">
             <div class="icon-box"><i class="fas fa-dollar-sign"></i></div>
             <p>Valor em Estoque</p>
             <h2><?= htmlspecialchars($resumo['valor_estoque']) ?></h2>
+            
         </div>
         
         <div class="summary-card">
@@ -300,38 +376,63 @@ $destaques = [
         
     </div>
 
-    <div class="card alert-card">
-        <h3><i class="fas fa-exclamation-triangle"></i> Alertas de estoque baixa</h3>
+    <div class="main-content-grid">
         
-        <?php foreach ($alertas as $alerta): ?>
-            <div class="alert-item">
-                <p><?= htmlspecialchars($alerta['nome']) ?></p>
-                <span class="unit-count" style="background-color: #ff6384; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
-                    <?= htmlspecialchars($alerta['unidades']) ?> unit
-                </span>
-            </div>
-        <?php endforeach; ?>
+        <div class="card activity-log-card">
+            <h3><i class="fas fa-history" style="color: var(--cor-destaque);"></i> Histórico de Movimentações</h3>
+            
+            <?php if (empty($logs)): ?>
+                <p style="color: #888;">Nenhuma atividade de movimentação registrada.</p>
+            <?php else: ?>
+                <?php foreach ($logs as $log): 
+                    // Formata a data e hora (data_hora é timestamp)
+                    $data_formatada = (new DateTime($log['data_hora']))->format('d/m/Y H:i:s');
+                    
+                    // Converte a ação para classe CSS
+                    $acao_class = strtolower($log['acao']);
+                    
+                    // Pega o nome do usuário, usando 'nome_usuario' do JOIN
+                    $nome_usuario = htmlspecialchars($log['nome_usuario'] ?? 'Usuário Desconhecido');
+                ?>
+                    <div class="log-item">
+                        <div class="header">
+                            <span>**<?= htmlspecialchars($log['nome_produto'] ?? 'Produto Removido') ?>**</span>
+                            <span class="action-type <?= $acao_class ?>"><?= htmlspecialchars($log['acao']) ?></span>
+                        </div>
+                        
+                        <p class="user-info">
+                            Por: **<?= $nome_usuario ?>**
+                            em <?= $data_formatada ?>
+                        </p>
+                        
+                        <p class="details-content">
+                            <?= htmlspecialchars($log['detalhes'] ?? 'Sem detalhes.') ?>
+                        </p>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <div class="card alert-card">
+            <h3><i class="fas fa-exclamation-triangle" style="color: #ff6384; margin-right: 10px;"></i> Estoque Baixo</h3>
+            
+            <?php if (empty($alertas)): ?>
+                <p style="color: #555;">Nenhum alerta de estoque baixo no momento.</p>
+            <?php else: ?>
+                <?php foreach ($alertas as $alerta): ?>
+                    <div class="alert-item">
+                        <p><?= htmlspecialchars($alerta['nome_produto']) ?></p>
+                        <span class="unit-count">
+                            <?= htmlspecialchars($alerta['quantidade']) ?> unit
+                        </span>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
         
     </div>
     
-    <div class="featured-products-section card">
-        <h3><i class="fas fa-star" style="color: gold;"></i> Produtos em destaque</h3>
-        
-        <?php foreach ($destaques as $item): ?>
-            <div class="featured-item">
-                <img src="<?= htmlspecialchars($item['imagem_url']) ?>" alt="<?= htmlspecialchars($item['nome']) ?>" style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; margin-right: 15px; background-color: #ccc;">
-                
-                <div class="details">
-                    <p class="name" style="font-weight: 600; margin: 0;"><?= htmlspecialchars($item['nome']) ?></p>
-                    <p class="category" style="font-size: 13px; color: #888; margin: 2px 0;"><?= htmlspecialchars($item['categoria']) ?></p>
-                    <p class="price" style="font-weight: bold; color: var(--cor-destaque); margin: 0; font-size: 16px;"><?= htmlspecialchars($item['preco']) ?></p>
-                </div>
-            </div>
-        <?php endforeach; ?>
-        
     </div>
-
-</div>
 
 </body>
 </html>
