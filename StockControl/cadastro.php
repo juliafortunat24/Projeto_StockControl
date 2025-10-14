@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Cadastro bem-sucedido
                 $sucesso = "Cadastro realizado com sucesso! Você será redirecionado em 3 segundos...";
                 // Redireciona para login após 3 segundos
-                header("Refresh: 3; URL=login.php"); 
+                header("Refresh: 3; URL=index.php"); 
             } else {
                 $erro = "Erro ao cadastrar! Tente novamente.";
             }
